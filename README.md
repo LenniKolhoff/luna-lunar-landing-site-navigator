@@ -1,115 +1,115 @@
 # L.U.N.A. – Lunar Landing Site Navigator
 
-Webwerkzeug, das für jeden Punkt des Mondes und jedes Datum von 2027 bis 2066 zeigt, ob Sonne und Erde über dem
-echten Geländehorizont stehen. Entstanden in zwei Tagen bei der NASA Space Apps Challenge 2026.
+A web tool that shows, for any point on the Moon and any date from 2027 to 2066, whether the Sun and the Earth
+stand above the real terrain horizon. Built in two days at the NASA Space Apps Challenge 2026.
 
 | | |
 |---|---|
-| **Anlass** | NASA Space Apps Challenge 2026, Local Event Berlin, 14.–15.11.2026, Challenge „Lunar Landing Site Navigator" |
-| **Team** | TerraBits, vier Personen |
+| **Event** | NASA Space Apps Challenge 2026, Local Event Berlin, 14–15 November 2026, challenge *Lunar Landing Site Navigator* |
+| **Team** | TerraBits, four people |
 | **Live** | https://luna.terrabits.space |
-| **Technik** | JavaScript (ES-Module), three.js r169, Python für Server und Datenaufbereitung |
-| **Status** | abgeschlossen, Stand der Abgabe vom 15.11.2026. Ergebnis der Jurybewertung: nicht bekannt |
-| **Lizenz** | MIT |
+| **Stack** | JavaScript (ES modules), three.js r169, Python for the server and data preparation |
+| **Status** | finished, state of the submission on 15 November 2026. Jury result: not known |
+| **License** | MIT |
 
-## Das Problem
+## The problem
 
-Ein Lander am Mondsüdpol braucht Sonnenlicht für Strom und Sichtverbindung zur Erde für direkten Funk. Beides hängt
-vom Gelände rund um den Landeplatz ab und ändert sich mit dem Datum. Verschiebt sich ein Start um Wochen, kann
-derselbe Platz monatelang im Schatten liegen.
+A lander near the lunar south pole needs sunlight for power and a line of sight to Earth for direct radio contact.
+Both depend on the terrain around the landing site and change with the date. If a launch slips by a few weeks, the
+same site can lie in shadow for months.
 
-## Geprüft und nicht geprüft
+## Checked and not checked
 
-| Prüfung | Ergebnis |
+| Check | Result |
 |---|---|
-| Himmel gegen JPL-Horizons-Beobachtertabellen, 18 Vergleichspunkte | größte Abweichung 0,0054° (Ziel 0,1°) |
-| Umrechnung MOON_ME nach MOON_PA, 20.000 Punkte | RMS 5,7 m mit Umrechnung, 91 m ohne |
-| Horizont aus LDEM64 gegen 5-m-Profil, Connecting Ridge | mittlere Abweichung 0,32°, größte 1,6° |
+| Sky against JPL Horizons observer tables, 18 comparison points | largest deviation 0.0054° (target 0.1°) |
+| Frame conversion MOON_ME to MOON_PA, 20,000 points | RMS 5.7 m with the conversion, 91 m without |
+| Horizon from LDEM64 against the 5 m profile, Connecting Ridge | mean difference 0.32°, largest 1.6° |
 
-**Nicht geprüft:** der Vergleich der berechneten Schatten mit datierten LROC-Aufnahmen oder QuickMap. Geprüft ist
-der Himmel gegen Horizons und die Rechnung gegen sich selbst. Ergebnisse sind Punktwerte: Auf einem Polgrat ändern
-wenige hundert Meter die Antwort. Die Seite nennt deshalb bei jeder Zahl, auf welchem Gelände sie beruht.
+**Not checked:** the computed shadows against dated LROC images or QuickMap. What is checked is the sky against
+Horizons and the calculation against itself. Results are point values: on a polar ridge a few hundred metres change
+the answer. The page therefore names, for every number, the ground it rests on.
 
-## Was das Werkzeug kann
+## What the tool does
 
-- **Systemansicht:** der Mond als Reliefmodell aus NASA-LOLA-Höhendaten, Sonne und Erde an ihren Positionen laut
-  NASA JPL Horizons. Ein Klick markiert einen Punkt.
-- **Infokarte je Punkt:** Höhe von Sonne und Erde über dem Geländehorizont, sichtbarer Anteil der Scheibe, Zeit bis
-  zum nächsten Auf- oder Untergang, längste Dunkelheit und längster Funkausfall im gewählten Zeitraum.
-- **Grenzwerte als Fläche:** „höchstens x Stunden Dunkelheit" und „höchstens y Stunden ohne Erdsicht" markieren den
-  Teil des Mondes, der beide Bedingungen erfüllt.
-- **Geländeansicht:** 200 × 200 km um den Punkt in echten Proportionen, mit Schattenwurf und Karten für mittleres
-  Sonnenlicht und Erdsicht.
-- **Vergleich und Verzug:** mehrere Punkte nebeneinander, dazu die Frage, wie viele Tage Startverzug ein Platz
-  aushält.
-- **Geführte Demo und Tutorial:** 24 Schritte am Beispiel einer Landung am 07.11.2027. Nach 90 Tagen Verzug liegt
-  derselbe Platz 4.273 Stunden ohne Sonne.
+- **System view:** the Moon as a relief mesh from NASA LOLA elevation data, with the Sun and the Earth where NASA
+  JPL Horizons has them. A click marks a point.
+- **Info card per point:** elevation of the Sun and the Earth above the terrain horizon, visible share of each disc,
+  time to the next rise or set, longest darkness and longest loss of Earth contact in the chosen time span.
+- **Limits as an area:** a maximum number of hours of darkness and a maximum number of hours without Earth in view
+  mark the part of the Moon that meets both conditions.
+- **Terrain view:** 200 × 200 km around the point in true proportions, with cast shadows and maps of mean sunlight
+  and Earth visibility.
+- **Comparison and delay:** several points side by side, and the question of how many days of launch delay a site
+  can take.
+- **Guided demo and tutorial:** 24 steps around a landing on 7 November 2027. After a 90-day delay the same site
+  lies without sunlight for 4,273 hours.
 
-## Wie es rechnet
+## How it calculates
 
-1. **Ein Bezugssystem.** Alles liegt in MOON_ME. Das globale LOLA-Raster liegt in MOON_PA und wird über die
-   Rotation des NAIF-Kernels umgerechnet (bis zu 875 m am Boden).
-2. **Himmel.** Stündliche Positionen von Sonne und Erde aus JPL Horizons (DE441), 350.641 Stundenwerte von 2027 bis
-   2066, dazwischen linear interpoliert.
-3. **Horizont.** 360 Werte je Punkt, einer pro Grad Azimut, aus Strahlen entlang von Großkreisen mit exakter
-   Kugelgeometrie. Datengrundlage in dieser Reihenfolge: 5-m-Profil, LDEM64-Block (474 m), globales Raster, Kugel.
-4. **Sichtbarkeit.** Anteil der Sonnen- oder Erdscheibe über der Horizontlinie. Ab 50 % gilt der Körper als
-   sichtbar.
+1. **One frame.** Everything is in MOON_ME. The global LOLA raster is in MOON_PA and is converted with the rotation
+   of the NAIF kernel (up to 875 m on the ground).
+2. **Sky.** Hourly positions of the Sun and the Earth from JPL Horizons (DE441), 350,641 hourly values from 2027 to
+   2066, linearly interpolated in between.
+3. **Horizon.** 360 values per point, one per degree of azimuth, from rays along great circles with exact spherical
+   geometry. Ground data in this order: 5 m profile, LDEM64 block (474 m), global grid, sphere.
+4. **Visibility.** The share of the Sun's or the Earth's disc above the horizon line. A body counts as in view from
+   50 %.
 
-Die Rechnung in `core/` kommt ohne Seite und ohne three.js aus und läuft im Browser wie in Node.
+The calculation in `core/` needs neither the page nor three.js and runs in the browser and in Node.
 
-## Mein Beitrag
+## My contribution
 
-45 der 63 Commits auf `main` stammen von mir (Stand 16.11.2026). Inhaltlich:
+45 of the 63 commits on `main` are mine (as of 16 November 2026). In substance:
 
-- die integrierte Seite: Systemansicht, Infokarten, Zeitleiste, Vergleichstabelle, Flächenfilter mit Web-Workern
-- die Rechenmodule in `core/` und die Datendateien
-- Geländeansicht, geführte Demo und Tutorial
-- Dokumentation und das Zusammenführen der Teamzweige
+- the integrated page: system view, info cards, time bar, comparison table, area filter with web workers
+- the calculation modules in `core/` and the data files
+- terrain view, guided demo and tutorial
+- documentation and merging the team branches
 
-Der erste 3D-Viewer und das erste Backend stammen von einem Teamkollegen und sind in `tools/` und `view/`
-aufgegangen. Die Projektseite führt meine Rolle als „Product Vision & UX/UI". Das war die Aufteilung zu Beginn;
-die Umsetzung der integrierten Seite kam am Wochenende dazu und ist in der Git-Historie nachzulesen.
+The first 3D viewer and the first backend were written by a teammate and went into `tools/` and `view/`. The project
+page lists my role as *Product Vision & UX/UI*. That was the split at the start; implementing the integrated page
+was added over the weekend and can be read from the Git history.
 
-**Einsatz von KI:** Die Seite ist mit Claude Code (Anthropic) entwickelt. Fast alle meine Commits nennen Claude als
-Mitautor. So sind in rund 24 Stunden etwa 8.800 Zeilen in 51 Dateien entstanden; diesen Umfang habe ich nicht Zeile
-für Zeile gelesen. Mein Teil waren Produktidee, Aufbau, die Entscheidungen zur Methode und die Prüfungen in der
-Tabelle oben: Sie sind das, was an diesem Projekt nachweislich verifiziert ist.
+**Use of AI:** the page was developed with Claude Code (Anthropic). Almost all of my commits name Claude as
+co-author. That is how about 8,800 lines in 51 files came together in roughly 24 hours; I have not read that volume
+line by line. My part was the product idea, the structure, the decisions on the method and the checks in the table
+above: they are what is verifiably validated in this project.
 
-**Einordnung:** ein Webprojekt ohne Bezug zu Embedded-Systemen. Es beantwortet eine Planungsfrage, nämlich wie
-viel Startverzug ein Landeplatz aushält. Ich zeige es als Beispiel dafür, wie ich ein Rechenergebnis gegen
-Referenzdaten prüfe und seine Grenzen benenne.
+**Where it fits:** a web project with no connection to embedded systems. It answers a planning question, namely how
+much launch delay a landing site can take. I show it as an example of how I check a computed result against
+reference data and state its limits.
 
-## Starten
+## Run it
 
-Die Seite lädt Datendateien und lässt sich deshalb nicht per Doppelklick öffnen.
+The page loads data files, so it cannot be opened by double-click.
 
 ```bash
-python tools/serve.py --open      # öffnet http://127.0.0.1:8080/
+python tools/serve.py --open      # opens http://127.0.0.1:8080/
 ```
 
-Unter Windows genügt ein Doppelklick auf `start.bat` (Python 3.10 oder neuer). Gelände in voller Auflösung für
-beliebige Punkte braucht zusätzlich `numpy`, `rasterio` und das globale LOLA-Raster (715 MB, nicht im Repository).
+On Windows, double-click `start.bat` (Python 3.10 or newer). Terrain in full resolution for any point also needs
+`numpy`, `rasterio` and the global LOLA raster (715 MB, not in the repository).
 
-## Aufbau
+## Layout
 
-| Pfad | Inhalt |
+| Path | Content |
 |---|---|
-| `core/` | Rechnung: Bezugssysteme, Himmel, Gelände, Sichtbarkeit |
-| `view/` | three.js-Szenen: Mond und Geländeansicht |
-| `index.html`, `landing*.js` | die Seite mit Karten, Suche, Zeitleiste, Demo und Tutorial |
-| `tools/` | Python: lokaler Server und Aufbereitung der Daten |
-| `docs/` | Projektdokumentation mit Methode, Quellen und Grenzen |
+| `core/` | Calculation: frames, sky, terrain, visibility |
+| `view/` | three.js scenes: the Moon and the terrain view |
+| `index.html`, `landing*.js` | The page with cards, search, time bar, demo and tutorial |
+| `tools/` | Python: local server and data preparation |
+| `docs/` | Project documentation with method, sources and limits |
 
-## Daten und Quellen
+## Data and sources
 
-NASA JPL Horizons (Himmel), NASA PGDA LOLA (Gelände; Barker et al. 2023), NASA SVS CGI Moon Kit (Bildmaterial),
-NASA/SDO (Sonne), Yale Bright Star Catalogue (Sterne). Die Daten behalten die Bedingungen ihrer Quellen. Die
-vollständige Liste steht in der Projektdokumentation.
+NASA JPL Horizons (sky), NASA PGDA LOLA (terrain; Barker et al. 2023), NASA SVS CGI Moon Kit (imagery), NASA/SDO
+(Sun), Yale Bright Star Catalogue (stars). The data keep the terms of their sources. The full list is in the
+project documentation.
 
-## Team und Herkunft
+## Team and origin
 
-Dieses Repository ist meine Kopie des Team-Repositorys
-[Timbelom/TerrabitsHackathon](https://github.com/Timbelom/TerrabitsHackathon) mit der vollständigen Historie aller
-Beteiligten. Gebaut vom Team TerraBits: vier Studierende mit den Rollen Konzept und Präsentation, 3D-Modellierung
-und Datenaufbereitung, Produktvision und Oberfläche, Auslieferung und Betrieb.
+This repository is my copy of the team repository
+[Timbelom/TerrabitsHackathon](https://github.com/Timbelom/TerrabitsHackathon), with the full history of everyone
+involved. Built by team TerraBits: four students with the roles concept and presentation, 3D modelling and data
+engineering, product vision and interface, delivery and operations.
